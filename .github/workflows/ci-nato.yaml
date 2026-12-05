@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [ NATO ]
+    name: ${{ matrix.project }}
+    defaults:
+      run:
+        working-directory: workSpace/${{ matrix.project }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Init Unity submodule
+        working-directory: .
+        run: git submodule update --init --depth 1 Unity
+
+      - name: Install valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+
+      - name: Test
+        run: make test
+
+      - name: Memory check
+        run: make valgrind
